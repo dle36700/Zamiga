@@ -9,3 +9,4 @@
 /home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/refint/Domain.dll
 /home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/Domain.pdb
 /home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/ref/Domain.dll
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/Domain.sourcelink.json

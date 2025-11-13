@@ -17,3 +17,4 @@
 /home/huunghia/Documents/Zamiga/CleanArchitecture/Infrastructure/obj/Debug/net8.0/ref/Infrastructure.dll
 /home/huunghia/Documents/Zamiga/CleanArchitecture/Infrastructure/bin/Debug/net8.0/Infrastructure.runtimeconfig.json
 /home/huunghia/Documents/Zamiga/CleanArchitecture/Infrastructure/obj/Debug/net8.0/Infrastructure.genruntimeconfig.cache
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Infrastructure/obj/Debug/net8.0/Infrastructure.sourcelink.json
