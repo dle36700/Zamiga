@@ -1,0 +1,59 @@
+thư viện JWT 
+dotnet add package Microsoft.AspNetCore.Authentication.JwtBearer (--version 8.0.0) cho vào đấy
+
+---------------------Tạo setret token tự tạo
+--gán vào apptioncaton
+{
+  "Jwt": {
+    "Key": "x/3Br4VhEZVYdQJOTmJmqGb4tCXr0L6vJx4bg5RhK4E=",
+    "Issuer": "MyApp",
+    "Audience": "MyAppUsers",
+    "ExpireMinutes": 60
+  },
+  "Logging": { ... }
+}
+cho vào biến môi trường
+export Jwt__Key="x/3Br4VhEZVYdQJOTmJmqGb4tCXr0L6vJx4bg5RhK4E="
+export Jwt__Issuer="MyApp"
+export Jwt__Audience="MyAppUsers"
+----Thêm thư viện vào program
+
+using System.Text;
+using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
+
+----authen
+var jwtKey = builder.Configuration["Jwt:Key"] ?? throw new Exception("Jwt:Key not set");
+var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "MyApp";
+var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "MyAppUsers";
+
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.RequireHttpsMetadata = false; // true ở production với https
+    options.SaveToken = true;
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = jwtIssuer,
+        ValidAudience = jwtAudience,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))
+    };
+});
+
+builder.Services.AddAuthorization();
+builder.Services.AddControllers();
+
+
+
+app.UseRouting();
+app.UseAuthentication(); // quan trọng: gọi trước UseAuthorization
+app.UseAuthorization();

@@ -1,0 +1,1 @@
+1. LUôn giao tiếp với tôi bằng tiếng việt

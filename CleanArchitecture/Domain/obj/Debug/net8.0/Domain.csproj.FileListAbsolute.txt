@@ -1,0 +1,11 @@
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/bin/Debug/net8.0/Domain.deps.json
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/bin/Debug/net8.0/Domain.dll
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/bin/Debug/net8.0/Domain.pdb
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/Domain.GeneratedMSBuildEditorConfig.editorconfig
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/Domain.AssemblyInfoInputs.cache
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/Domain.AssemblyInfo.cs
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/Domain.csproj.CoreCompileInputs.cache
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/Domain.dll
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/refint/Domain.dll
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/Domain.pdb
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Domain/obj/Debug/net8.0/ref/Domain.dll

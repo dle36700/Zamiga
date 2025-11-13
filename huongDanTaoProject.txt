@@ -1,0 +1,291 @@
+---Hướng dẫn tạo project này
+
+1. Tạo 4 project đầu tiền:
+mkdir CleanArchitecture
+cd CleanArchitecture
+dotnet new sln -n CleanArchitecture
+
+dotnet new classlib -n Domain
+dotnet new classlib -n Application
+dotnet new classlib -n Infrastructure
+dotnet new webapi -n Api
+
+2. thêm project vào solution
+
+dotnet sln add Api/Application/Infrastructure/Domain/*.csproj
+
+or
+
+dotnet sln add Domain/Domain.csproj
+dotnet sln add Application/Application.csproj
+dotnet sln add Infrastructure/Infrastructure.csproj
+dotnet sln add Api/Api.csproj
+
+3. thiết lập tham chiếu giữa  các tầng
+
+dotnet add Application/Application.csproj reference Domain/Domain.csproj
+dotnet add Infrastructure/Infrastructure.csproj reference Application/Application.csproj
+dotnet add Infrastructure/Infrastructure.csproj reference Domain/Domain.csproj
+dotnet add Api/Api.csproj reference Application/Application.csproj
+dotnet add Api/Api.csproj reference Infrastructure/Infrastructure.csproj
+
+4. THêm thư viện
+
+
+cd Infrastructure
+dotnet add package Microsoft.EntityFrameworkCore
+dotnet add package Microsoft.EntityFrameworkCore.SqlServer
+dotnet add package Microsoft.EntityFrameworkCore.Tools
+dotnet add package AutoMapper.Extensions.Microsoft.DependencyInjection
+dotnet add package Microsoft.Extensions.Configuration
+dotnet add package Microsoft.Extensions.Logging
+
+
+*Thêm:
+dotnet add package Pomelo.EntityFrameworkCore.MySql
+# hoặc
+dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
+
+
+cd Application
+
+# FluentValidation để validate dữ liệu
+dotnet add package FluentValidation
+dotnet add package FluentValidation.DependencyInjectionExtensions
+
+# MediatR để dùng CQRS (Command / Query)
+dotnet add package MediatR
+dotnet add package MediatR.Extensions.Microsoft.DependencyInjection
+
+# AutoMapper để mapping DTO <-> Entity
+dotnet add package AutoMapper
+dotnet add package AutoMapper.Extensions.Microsoft.DependencyInjection
+
+
+
+cd Api
+dotnet add package Swashbuckle.AspNetCore
+
+CORS (cho phép frontend truy cập API):
+
+Trong Program.cs:
+🔹 CORS (cho phép frontend truy cập API):
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll",
+        policy => policy.AllowAnyOrigin().AllowAnyMethod().AllowAnyHeader());
+});
+
+app.UseCors("AllowAll");
+
+
+🔹 JSON options (để tránh lỗi vòng lặp khi serialize):
+builder.Services.AddControllers()
+    .AddJsonOptions(x =>
+        x.JsonSerializerOptions.ReferenceHandler = ReferenceHandler.IgnoreCycles);
+
+
+🧠 5. File cấu hình bạn cần
+
+Trong thư mục Api:
+
+appsettings.json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Server=localhost;Database=MyDb;User Id=sa;Password=123456;TrustServerCertificate=True"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  },
+  "AllowedHosts": "*"
+}
+
+***Trong Infrastructure/Persistence/AppDbContext.cs:
+public class AppDbContext : DbContext
+{
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
+
+    public DbSet<Product> Products { get; set; }  // ví dụ
+}
+
+
+***Trong Api/Program.cs
+
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+
+✅ 7️⃣ Migration và database
+cd Infrastructure
+dotnet ef migrations add InitialCreate -s ../Api
+dotnet ef database update -s ../Api
+
+dotnet ef database update
+
+dotnet ef database update --project CleanArchitecture/Infrastructure nếu ở thuư mục ngoài
+
+🧩 1️⃣ MediatR — Thư viện giúp tách logic nghiệp vụ thành Command / Query
+💡 Ý tưởng:
+
+Thay vì viết logic xử lý trực tiếp trong Controller hay Service,
+bạn tách từng hành động (ví dụ: "CreateProduct", "GetAllProducts") thành request riêng
+và gửi qua "mediator" (trung gian), nó tự định tuyến đến handler phù hợp để xử lý.
+
+using MediatR;
+using Application.DTOs;
+
+namespace Application.Products.Commands
+{
+    public record CreateProductCommand(ProductDto Product) : IRequest<ProductDto>;
+}
+
+
+--
+
+using MediatR;
+using Application.Products.Commands;
+using Application.DTOs;
+using Domain.Entities;
+using AutoMapper;
+using Infrastructure.Persistence;
+
+namespace Application.Products.Handlers
+{
+    public class CreateProductHandler : IRequestHandler<CreateProductCommand, ProductDto>
+    {
+        private readonly AppDbContext _context;
+        private readonly IMapper _mapper;
+
+        public CreateProductHandler(AppDbContext context, IMapper mapper)
+        {
+            _context = context;
+            _mapper = mapper;
+        }
+
+        public async Task<ProductDto> Handle(CreateProductCommand request, CancellationToken cancellationToken)
+        {
+            var entity = _mapper.Map<Product>(request.Product);
+            _context.Products.Add(entity);
+            await _context.SaveChangesAsync();
+            return _mapper.Map<ProductDto>(entity);
+        }
+    }
+}
+
+
+----------
+
+
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Application.Products.Commands;
+using Application.DTOs;
+
+[ApiController]
+[Route("api/[controller]")]
+public class ProductController : ControllerBase
+{
+    private readonly IMediator _mediator;
+
+    public ProductController(IMediator mediator)
+    {
+        _mediator = mediator;
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create(ProductDto dto)
+    {
+        var result = await _mediator.Send(new CreateProductCommand(dto));
+        return Ok(result);
+    }
+}
+
+
+-----------
+
+
+builder.Services.AddMediatR(cfg =>
+    cfg.RegisterServicesFromAssembly(typeof(CreateProductHandler).Assembly));
+------------------------------------------------------
+
+2️⃣ FluentValidation — Thư viện validate dữ liệu mạnh mẽ hơn [Required], [MaxLength], v.v.
+💡 Ý tưởng:
+
+Thay vì dùng data annotation trong model, bạn định nghĩa validator class riêng
+để kiểm tra dữ liệu đầu vào, tách biệt hoàn toàn khỏi model.
+
+dotnet add package FluentValidation
+dotnet add package FluentValidation.AspNetCore
+
+
+-----------------------
+public class ProductDto
+{
+    public string Name { get; set; } = "";
+    public decimal Price { get; set; }
+}
+-------------------------
+
+using FluentValidation;
+using Application.DTOs;
+
+public class ProductValidator : AbstractValidator<ProductDto>
+{
+    public ProductValidator()
+    {
+        RuleFor(p => p.Name)
+            .NotEmpty().WithMessage("Tên sản phẩm không được để trống")
+            .MaximumLength(100).WithMessage("Tên quá dài");
+
+        RuleFor(p => p.Price)
+            .GreaterThan(0).WithMessage("Giá phải lớn hơn 0");
+    }
+}
+
+
+----------------------------
+
+using FluentValidation.AspNetCore;
+builder.Services.AddControllers()
+    .AddFluentValidation(fv => fv.RegisterValidatorsFromAssemblyContaining<ProductValidator>());
+
+----------------------------------------------
+update thư viện
+
+dotnet add Application/Application.csproj package AutoMapper
+
+ dotnet add Application/Application.csproj package AutoMapper.Extensions.Microsoft.DependencyInjection
+
+  dotnet ef migrations add InitialCreate --project Infrastructure --- tạo migrations nếu chưa có
+  dotnet ef database update --project Infrastructure
+
+  nếu chưa có tool : dotnet tool install --global dotnet-ef
+
+nếu mà không được và bị lỗi thì xóa cache nuget: dotnet nuget locals all --clear
+
+sau đó cài cho bản sdk đang xài: dotnet tool install --global dotnet-ef --version 8.0.8
+dotnet tool update --global dotnet-ef --version 9.0.10
+
+
+fix lỗi sql 
+
+cài sqlcmd
+
+curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+sudo add-apt-repository "$(wget -qO- https://packages.microsoft.com/config/ubuntu/22.04/prod.list)"
+sudo apt-get update
+sudo apt-get install -y mssql-tools unixodbc-dev
+
+-----------kếts nối 
+/opt/mssql-tools/bin/sqlcmd -S localhost -U SA -P 'Nghia123455@'
+
+------DỔi mật khẩu 
+ALTER LOGIN SA WITH PASSWORD = 'MẬT_KHẨU_MỚI';
+
+GO
+

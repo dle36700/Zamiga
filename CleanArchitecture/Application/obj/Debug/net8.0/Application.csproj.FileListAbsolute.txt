@@ -1,0 +1,15 @@
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/bin/Debug/net8.0/Application.deps.json
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/bin/Debug/net8.0/Application.dll
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/bin/Debug/net8.0/Application.pdb
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/bin/Debug/net8.0/Domain.dll
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/bin/Debug/net8.0/Domain.pdb
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/obj/Debug/net8.0/Application.csproj.AssemblyReference.cache
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/obj/Debug/net8.0/Application.GeneratedMSBuildEditorConfig.editorconfig
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/obj/Debug/net8.0/Application.AssemblyInfoInputs.cache
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/obj/Debug/net8.0/Application.AssemblyInfo.cs
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/obj/Debug/net8.0/Application.csproj.CoreCompileInputs.cache
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/obj/Debug/net8.0/Applicat.44B5EDA2.Up2Date
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/obj/Debug/net8.0/Application.dll
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/obj/Debug/net8.0/refint/Application.dll
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/obj/Debug/net8.0/Application.pdb
+/home/huunghia/Documents/Zamiga/CleanArchitecture/Application/obj/Debug/net8.0/ref/Application.dll
